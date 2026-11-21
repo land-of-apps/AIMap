@@ -1,0 +1,6 @@
+name: aimap-backend
+language: python
+appmap_dir: tmp/appmap
+packages:
+- path: app
+- path: tests.test_appmap_scenarios
