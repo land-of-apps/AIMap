@@ -42,3 +42,6 @@ presentation/media/
 # Tool/session artifacts
 .playwright-mcp/
 .claude/
+
+# AppMap
+backend/tmp/appmap/
