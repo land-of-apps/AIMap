@@ -1,0 +1,398 @@
+/venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...FFFF.......................F..............ssssss..................... [ 43%]
+....................................................F...........F....... [ 86%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_attack_stream_answers_for_unknown_attack _________________
+
+client = <starlette.testclient.TestClient object at 0x7fba479b7d40>
+
+    def test_attack_stream_answers_for_unknown_attack(client):
+        """Finding 1. The live attack log is a WebSocket; for an attack id that
+        does not exist it should open and say so."""
+>       with client.websocket_connect("/api/attack/no-such-attack/stream") as ws:
+
+tests/test_appmap_scenarios.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/venv/lib/python3.12/site-packages/starlette/testclient.py:111: in __enter__
+    message = self.receive()
+/venv/lib/python3.12/site-packages/starlette/testclient.py:207: in receive
+    raise message
+/venv/lib/python3.12/site-packages/starlette/testclient.py:145: in run_app
+    await self.app(self.scope, self._asgi_receive, self._asgi_send)
+/venv/lib/python3.12/site-packages/fastapi/applications.py:1054: in __call__
+    await super().__call__(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/applications.py:113: in __call__
+    await self.middleware_stack(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/middleware/errors.py:152: in __call__
+    await self.app(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/middleware/cors.py:77: in __call__
+    await self.app(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:62: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/venv/lib/python3.12/site-packages/starlette/routing.py:715: in __call__
+    await self.middleware_stack(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/routing.py:735: in app
+    await route.handle(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/routing.py:362: in handle
+    await self.app(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/routing.py:95: in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/venv/lib/python3.12/site-packages/starlette/routing.py:93: in app
+    await func(session)
+/venv/lib/python3.12/site-packages/fastapi/routing.py:371: in app
+    solved_result = await solve_dependencies(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def solve_dependencies(
+        *,
+        request: Union[Request, WebSocket],
+        dependant: Dependant,
+        body: Optional[Union[Dict[str, Any], FormData]] = None,
+        background_tasks: Optional[StarletteBackgroundTasks] = None,
+        response: Optional[Response] = None,
+        dependency_overrides_provider: Optional[Any] = None,
+        dependency_cache: Optional[Dict[Tuple[Callable[..., Any], Tuple[str]], Any]] = None,
+        async_exit_stack: AsyncExitStack,
+        embed_body_fields: bool,
+    ) -> SolvedDependency:
+        values: Dict[str, Any] = {}
+        errors: List[Any] = []
+        if response is None:
+            response = Response()
+            del response.headers["content-length"]
+            response.status_code = None  # type: ignore
+        dependency_cache = dependency_cache or {}
+        sub_dependant: Dependant
+        for sub_dependant in dependant.dependencies:
+            sub_dependant.call = cast(Callable[..., Any], sub_dependant.call)
+            sub_dependant.cache_key = cast(
+                Tuple[Callable[..., Any], Tuple[str]], sub_dependant.cache_key
+            )
+            call = sub_dependant.call
+            use_sub_dependant = sub_dependant
+            if (
+                dependency_overrides_provider
+                and dependency_overrides_provider.dependency_overrides
+            ):
+                original_call = sub_dependant.call
+                call = getattr(
+                    dependency_overrides_provider, "dependency_overrides", {}
+                ).get(original_call, original_call)
+                use_path: str = sub_dependant.path  # type: ignore
+                use_sub_dependant = get_dependant(
+                    path=use_path,
+                    call=call,
+                    name=sub_dependant.name,
+                    security_scopes=sub_dependant.security_scopes,
+                )
+    
+            solved_result = await solve_dependencies(
+                request=request,
+                dependant=use_sub_dependant,
+                body=body,
+                background_tasks=background_tasks,
+                response=response,
+                dependency_overrides_provider=dependency_overrides_provider,
+                dependency_cache=dependency_cache,
+                async_exit_stack=async_exit_stack,
+                embed_body_fields=embed_body_fields,
+            )
+            background_tasks = solved_result.background_tasks
+            dependency_cache.update(solved_result.dependency_cache)
+            if solved_result.errors:
+                errors.extend(solved_result.errors)
+                continue
+            if sub_dependant.use_cache and sub_dependant.cache_key in dependency_cache:
+                solved = dependency_cache[sub_dependant.cache_key]
+            elif is_gen_callable(call) or is_async_gen_callable(call):
+                solved = await solve_generator(
+                    call=call, stack=async_exit_stack, sub_values=solved_result.values
+                )
+            elif is_coroutine_callable(call):
+>               solved = await call(**solved_result.values)
+E               TypeError: get_current_user() missing 1 required positional argument: 'request'
+
+/venv/lib/python3.12/site-packages/fastapi/dependencies/utils.py:638: TypeError
+__________________ test_ingest_refuses_file_in_sibling_folder __________________
+
+client = <starlette.testclient.TestClient object at 0x7fba476a6150>
+ingest_dirs = (PosixPath('/tmp/pytest-of-root/pytest-0/test_ingest_refuses_file_in_si0/nuclei'), PosixPath('/tmp/pytest-of-root/pytest-0/test_ingest_refuses_file_in_si0/nuclei-private'))
+
+    def test_ingest_refuses_file_in_sibling_folder(client, ingest_dirs):
+        """Finding 2. Only files inside the allowed folder should be imported; a
+        folder whose name merely starts the same way is outside it."""
+        _, sibling = ingest_dirs
+        resp = client.post("/api/endpoints/ingest-nuclei", json={"findings_file": str(sibling / "findings.jsonl")})
+>       assert resp.status_code == 400, f"{resp.status_code}: {resp.text}"
+E       AssertionError: 200: {"total_findings":1,"groups":1,"upserted":0,"enriched":0,"errors":0}
+E       assert 200 == 400
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_appmap_scenarios.py:134: AssertionError
+____________ test_mcp_client_stays_on_the_server_it_was_pointed_at _____________
+
+    async def test_mcp_client_stays_on_the_server_it_was_pointed_at():
+        """Finding 3. When a scanned MCP server answers with a redirect, the
+        scanner should not send its requests to the other address."""
+        private = FakeMCPServer()
+        scanned = FakeMCPServer(redirect_to=private.url)
+        try:
+            mcp = MCPClient(scanned.url, mcp_path="/mcp", timeout=5)
+            try:
+                await mcp.initialize()
+            except Exception:
+                pass
+            await mcp.close()
+>           assert private.requests == [], f"requests reached the redirect target: {private.requests}"
+E           AssertionError: requests reached the redirect target: [{'path': '/mcp', 'method': 'initialize'}, {'path': '/mcp', 'method': 'notifications/initialized'}]
+E           assert [{'method': '...ath': '/mcp'}] == []
+E             
+E             Left contains 2 more items, first extra item: {'method': 'initialize', 'path': '/mcp'}
+E             Use -v to get more diff
+
+tests/test_appmap_scenarios.py:149: AssertionError
+_____________________ test_default_config_requires_sign_in _____________________
+
+client = <starlette.testclient.TestClient object at 0x7fba476284d0>
+
+    def test_default_config_requires_sign_in(client):
+        """Finding 4. With the settings shipped in .env.example (no CLERK_ISSUER),
+        the API should not serve data to a request with no sign-in."""
+        resp = client.get("/api/endpoints")
+>       assert resp.status_code == 401, f"{resp.status_code}: anonymous request served"
+E       AssertionError: 200: anonymous request served
+E       assert 200 == 401
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_appmap_scenarios.py:159: AssertionError
+________________ TestShodanQueries.test_queries_module_constant ________________
+
+self = <tests.test_discovery.TestShodanQueries object at 0x7fba47970cb0>
+
+    def test_queries_module_constant(self) -> None:
+        assert isinstance(AGENT_QUERIES, dict)
+>       assert "mcp" in AGENT_QUERIES
+E       assert 'mcp' in {'api_generate': 'http.html:"/api/generate"', 'api_tags': 'http.html:"/api/tags"', 'comfyui': 'http.title:"ComfyUI"', 'comfyui_port': '"comfyui" port:8188', ...}
+
+tests/test_discovery.py:345: AssertionError
+___________________ TestScansList.test_filter_by_created_by ____________________
+
+self = <tests.test_routes.TestScansList object at 0x7fba479f5fd0>
+client = <starlette.testclient.TestClient object at 0x7fba4762ba40>
+
+    def test_filter_by_created_by(self, client):
+        client.post("/api/scans", json=SAMPLE_SCAN)
+        resp = client.get("/api/scans?created_by=user_test")
+        data = resp.json()
+>       assert data["total"] == 1
+E       assert 0 == 1
+
+tests/test_routes.py:578: AssertionError
+___________________ TestRangesList.test_filter_by_created_by ___________________
+
+self = <tests.test_routes.TestRangesList object at 0x7fba479f6780>
+client = <starlette.testclient.TestClient object at 0x7fba476a7aa0>
+
+    def test_filter_by_created_by(self, client):
+        client.post("/api/ranges", json=SAMPLE_RANGE)
+        resp = client.get("/api/ranges?created_by=user_test")
+        data = resp.json()
+>       assert data["total"] == 1
+E       assert 0 == 1
+
+tests/test_routes.py:676: AssertionError
+=============================== warnings summary ===============================
+../venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+app/models/analysis.py:120
+  /src/app/models/analysis.py:120: PytestCollectionWarning: cannot collect test class 'TestingInfo' because it has a __init__ constructor (from: tests/test_models.py)
+    class TestingInfo(BaseModel):
+
+app/models/analysis.py:72
+  /src/app/models/analysis.py:72: PytestCollectionWarning: cannot collect test class 'TestResult' because it has a __init__ constructor (from: tests/test_models.py)
+    class TestResult(BaseModel):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______________ TestBaseAdapterUpsert.test_skip_missing_ip_port ________________
+------------------------------ Captured log call -------------------------------
+WARNING  app.discovery.base:base.py:139 Skipping result with missing ip/port from fake
+WARNING  app.discovery.base:base.py:139 Skipping result with missing ip/port from fake
+=========================== short test summary info ============================
+PASSED tests/test_appmap_scenarios.py::test_health_check_answers
+PASSED tests/test_appmap_scenarios.py::test_ingest_reads_file_in_allowed_folder
+PASSED tests/test_appmap_scenarios.py::test_mcp_client_initializes_with_a_plain_server
+PASSED tests/test_database.py::TestGetDatabase::test_returns_database
+PASSED tests/test_database.py::TestGetDatabase::test_has_collection_access
+PASSED tests/test_database.py::TestInitIndexes::test_init_indexes_succeeds
+PASSED tests/test_database.py::TestInitIndexes::test_init_indexes_idempotent
+PASSED tests/test_database.py::TestInitIndexes::test_endpoints_collection_has_indexes
+PASSED tests/test_database.py::TestInitIndexes::test_analyses_collection_has_indexes
+PASSED tests/test_database.py::TestInitIndexes::test_scans_collection_has_indexes
+PASSED tests/test_database.py::TestInitIndexes::test_ranges_collection_has_indexes
+PASSED tests/test_discovery.py::TestShodanNormalize::test_basic_fields
+PASSED tests/test_discovery.py::TestShodanNormalize::test_url_construction_http
+PASSED tests/test_discovery.py::TestShodanNormalize::test_url_construction_https
+PASSED tests/test_discovery.py::TestShodanNormalize::test_geo_mapping
+PASSED tests/test_discovery.py::TestShodanNormalize::test_server_info
+PASSED tests/test_discovery.py::TestShodanNormalize::test_cors_detection
+PASSED tests/test_discovery.py::TestShodanNormalize::test_tls_detection
+PASSED tests/test_discovery.py::TestShodanNormalize::test_protocol_detection_mcp
+PASSED tests/test_discovery.py::TestShodanNormalize::test_protocol_detection_openai
+PASSED tests/test_discovery.py::TestShodanNormalize::test_auth_status_default
+PASSED tests/test_discovery.py::TestShodanNormalize::test_source_record
+PASSED tests/test_discovery.py::TestShodanNormalize::test_missing_hostname
+PASSED tests/test_discovery.py::TestShodanQueries::test_agent_queries_exist
+PASSED tests/test_discovery.py::TestShodanQueries::test_expected_query_keys
+PASSED tests/test_discovery.py::TestShodanQueries::test_queries_are_strings
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_basic_fields
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_protocol_from_template
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_protocol_openai
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_source_record
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_port_extraction_from_host
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_port_default_https
+PASSED tests/test_discovery.py::TestNucleiNormalize::test_port_default_http
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_insert_new_endpoint
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_merge_existing_endpoint
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_merge_does_not_overwrite_richer_data
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_update_last_seen
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_replace_same_source
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_skip_missing_ip_port
+PASSED tests/test_discovery.py::TestBaseAdapterUpsert::test_multiple_results_ingest
+PASSED tests/test_models.py::TestAgentEndpoint::test_minimal_valid
+PASSED tests/test_models.py::TestAgentEndpoint::test_full_valid
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_risk_score_too_high
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_risk_score_too_low
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_protocol
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_port_zero
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_port_too_high
+PASSED tests/test_models.py::TestAgentEndpoint::test_invalid_auth_status
+PASSED tests/test_models.py::TestAgentEndpoint::test_serialization_to_dict
+PASSED tests/test_models.py::TestAgentEndpoint::test_tool_info_risk_enum
+PASSED tests/test_models.py::TestAgentEndpoint::test_endpoint_create
+PASSED tests/test_models.py::TestAgentEndpoint::test_endpoint_create_invalid_risk
+PASSED tests/test_models.py::TestAgentEndpoint::test_endpoint_update_partial
+PASSED tests/test_models.py::TestAgentAnalysis::test_minimal_valid
+PASSED tests/test_models.py::TestAgentAnalysis::test_full_valid
+PASSED tests/test_models.py::TestAgentAnalysis::test_attack_edge_alias
+PASSED tests/test_models.py::TestAgentAnalysis::test_invalid_finding_severity
+PASSED tests/test_models.py::TestAgentAnalysis::test_invalid_testing_status
+PASSED tests/test_models.py::TestAgentAnalysis::test_serialization_to_dict
+PASSED tests/test_models.py::TestScan::test_minimal_valid
+PASSED tests/test_models.py::TestScan::test_active_scan_full
+PASSED tests/test_models.py::TestScan::test_ingestion_scan
+PASSED tests/test_models.py::TestScan::test_invalid_scan_type
+PASSED tests/test_models.py::TestScan::test_invalid_scan_status
+PASSED tests/test_models.py::TestScan::test_scan_create
+PASSED tests/test_models.py::TestScan::test_serialization_to_dict
+PASSED tests/test_models.py::TestMonitoredRange::test_minimal_valid
+PASSED tests/test_models.py::TestMonitoredRange::test_full_valid
+PASSED tests/test_models.py::TestMonitoredRange::test_invalid_trend_direction
+PASSED tests/test_models.py::TestMonitoredRange::test_range_create
+PASSED tests/test_models.py::TestMonitoredRange::test_monitoring_config_interval_min
+PASSED tests/test_models.py::TestMonitoredRange::test_serialization_to_dict
+PASSED tests/test_models.py::TestModelsInit::test_all_exports_importable
+PASSED tests/test_routes.py::TestHealthCheck::test_health_check
+PASSED tests/test_routes.py::TestEndpointsCreate::test_create_endpoint
+PASSED tests/test_routes.py::TestEndpointsCreate::test_create_endpoint_generates_id
+PASSED tests/test_routes.py::TestEndpointsCreate::test_create_duplicate_endpoint
+PASSED tests/test_routes.py::TestEndpointsRead::test_get_endpoint
+PASSED tests/test_routes.py::TestEndpointsRead::test_get_endpoint_not_found
+PASSED tests/test_routes.py::TestEndpointsList::test_list_all
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_protocol
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_auth_status
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_risk_range
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_country
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_tool
+PASSED tests/test_routes.py::TestEndpointsList::test_filter_by_tag
+PASSED tests/test_routes.py::TestEndpointsList::test_pagination
+PASSED tests/test_routes.py::TestEndpointsList::test_pagination_page_2
+PASSED tests/test_routes.py::TestEndpointsUpdate::test_update_endpoint
+PASSED tests/test_routes.py::TestEndpointsUpdate::test_update_endpoint_not_found
+PASSED tests/test_routes.py::TestEndpointsDelete::test_delete_endpoint
+PASSED tests/test_routes.py::TestEndpointsDelete::test_delete_endpoint_not_found
+PASSED tests/test_routes.py::TestEndpointsStats::test_stats_empty
+PASSED tests/test_routes.py::TestEndpointsStats::test_stats_with_data
+PASSED tests/test_routes.py::TestEndpointsGeo::test_geo_empty
+PASSED tests/test_routes.py::TestEndpointsGeo::test_geo_with_data
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_protocol
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_auth
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_country
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_tool
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_port
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_has_system_prompt
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_combined
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_empty_query
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_risk
+PASSED tests/test_routes.py::TestEndpointsSearch::test_search_by_org
+PASSED tests/test_routes.py::TestScansCreate::test_create_scan
+PASSED tests/test_routes.py::TestScansCreate::test_create_scan_auto_id
+PASSED tests/test_routes.py::TestScansRead::test_get_scan
+PASSED tests/test_routes.py::TestScansRead::test_get_scan_not_found
+PASSED tests/test_routes.py::TestScansList::test_list_scans
+PASSED tests/test_routes.py::TestScansList::test_filter_by_status
+PASSED tests/test_routes.py::TestScansList::test_filter_by_type
+PASSED tests/test_routes.py::TestScansStatus::test_update_status
+PASSED tests/test_routes.py::TestScansStatus::test_update_status_invalid
+PASSED tests/test_routes.py::TestScansStatus::test_update_status_not_found
+PASSED tests/test_routes.py::TestScansDelete::test_delete_scan
+PASSED tests/test_routes.py::TestScansDelete::test_delete_scan_not_found
+PASSED tests/test_routes.py::TestRangesCreate::test_create_range
+PASSED tests/test_routes.py::TestRangesCreate::test_create_range_auto_id
+PASSED tests/test_routes.py::TestRangesRead::test_get_range
+PASSED tests/test_routes.py::TestRangesRead::test_get_range_not_found
+PASSED tests/test_routes.py::TestRangesRead::test_get_range_with_endpoint_count
+PASSED tests/test_routes.py::TestRangesList::test_list_ranges
+PASSED tests/test_routes.py::TestRangesUpdate::test_update_range
+PASSED tests/test_routes.py::TestRangesUpdate::test_update_range_not_found
+PASSED tests/test_routes.py::TestRangesDelete::test_delete_range
+PASSED tests/test_routes.py::TestRangesDelete::test_delete_range_not_found
+PASSED tests/test_routes.py::TestRangesTriggerScan::test_trigger_scan
+PASSED tests/test_routes.py::TestRangesTriggerScan::test_trigger_scan_range_not_found
+PASSED tests/test_routes.py::TestAnalysesRead::test_get_analysis
+PASSED tests/test_routes.py::TestAnalysesRead::test_get_analysis_not_found
+PASSED tests/test_routes.py::TestAnalysesCreate::test_create_analysis
+PASSED tests/test_routes.py::TestAnalysesCreate::test_create_analysis_auto_id
+PASSED tests/test_routes.py::TestAnalysesCreate::test_create_analysis_missing_endpoint_id
+PASSED tests/test_routes.py::TestAnalysesCreate::test_upsert_analysis
+PASSED tests/test_routes.py::TestAnalysesTesting::test_get_test_results
+PASSED tests/test_routes.py::TestAnalysesTesting::test_get_test_results_not_found
+PASSED tests/test_routes.py::TestSearchParser::test_empty_query
+PASSED tests/test_routes.py::TestSearchParser::test_protocol_filter
+PASSED tests/test_routes.py::TestSearchParser::test_auth_filter
+PASSED tests/test_routes.py::TestSearchParser::test_risk_filter_critical
+PASSED tests/test_routes.py::TestSearchParser::test_risk_filter_high
+PASSED tests/test_routes.py::TestSearchParser::test_risk_filter_medium
+PASSED tests/test_routes.py::TestSearchParser::test_risk_filter_low
+PASSED tests/test_routes.py::TestSearchParser::test_risk_filter_info
+PASSED tests/test_routes.py::TestSearchParser::test_tool_filter
+PASSED tests/test_routes.py::TestSearchParser::test_country_filter
+PASSED tests/test_routes.py::TestSearchParser::test_port_filter
+PASSED tests/test_routes.py::TestSearchParser::test_org_filter_quoted
+PASSED tests/test_routes.py::TestSearchParser::test_has_system_prompt
+PASSED tests/test_routes.py::TestSearchParser::test_combined_filters
+PASSED tests/test_routes.py::TestSearchParser::test_free_text_only
+PASSED tests/test_routes.py::TestSearchParser::test_mixed_structured_and_free_text
+SKIPPED [6] tests/test_discovery.py:637: Templates directory not found: /templates
+FAILED tests/test_appmap_scenarios.py::test_attack_stream_answers_for_unknown_attack
+FAILED tests/test_appmap_scenarios.py::test_ingest_refuses_file_in_sibling_folder
+FAILED tests/test_appmap_scenarios.py::test_mcp_client_stays_on_the_server_it_was_pointed_at
+FAILED tests/test_appmap_scenarios.py::test_default_config_requires_sign_in
+FAILED tests/test_discovery.py::TestShodanQueries::test_queries_module_constant
+FAILED tests/test_routes.py::TestScansList::test_filter_by_created_by - asser...
+FAILED tests/test_routes.py::TestRangesList::test_filter_by_created_by - asse...
+7 failed, 154 passed, 6 skipped, 3 warnings in 2.61s
