@@ -1,6 +1,7 @@
 """Agent Endpoints CRUD + Search routes."""
 
 import os
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 
@@ -278,7 +279,9 @@ async def ingest_nuclei(body: IngestNucleiRequest) -> dict[str, Any]:
     if ".." in body.findings_file:
         raise HTTPException(status_code=400, detail="Path must not contain '..'")
     resolved = os.path.realpath(body.findings_file)
-    if not resolved.startswith(os.path.realpath(_INGEST_BASE_DIR)):
+    # Compare whole path components: a sibling folder such as nuclei-private
+    # starts with the same text as nuclei but is not inside it.
+    if not Path(resolved).is_relative_to(os.path.realpath(_INGEST_BASE_DIR)):
         raise HTTPException(
             status_code=400,
             detail=f"Path must be within {_INGEST_BASE_DIR}",

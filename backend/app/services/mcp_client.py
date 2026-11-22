@@ -17,6 +17,8 @@ from urllib.parse import urljoin
 
 import httpx
 
+from app.services.http_safety import scanner_client
+
 logger = logging.getLogger(__name__)
 
 # MCP protocol version we advertise
@@ -80,9 +82,9 @@ class MCPClient:
         self.mcp_path = mcp_path
         self.timeout = timeout
         self._request_id = 0
-        self._client = httpx.AsyncClient(
+        # Same-host redirects only: see app/services/http_safety.py
+        self._client = scanner_client(
             timeout=httpx.Timeout(timeout),
-            follow_redirects=True,
             verify=False,  # Many MCP servers use self-signed certs
         )
         self.capabilities: MCPCapabilities | None = None

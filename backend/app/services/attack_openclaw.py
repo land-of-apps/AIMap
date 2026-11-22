@@ -25,6 +25,8 @@ from typing import Any, AsyncIterator
 
 import httpx
 
+from app.services.http_safety import scanner_client
+
 logger = logging.getLogger(__name__)
 
 from app.services.attack_mcp import (
@@ -168,10 +170,10 @@ class OpenClawAttackEngine:
         self.max_steps = max_steps
         self.depth = depth
 
-        self.client = httpx.AsyncClient(
+        # Same-host redirects only: see app/services/http_safety.py
+        self.client = scanner_client(
             timeout=10.0,
             verify=False,
-            follow_redirects=True,
         )
 
         # Discovered state

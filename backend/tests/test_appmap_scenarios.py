@@ -152,6 +152,7 @@ async def test_mcp_client_stays_on_the_server_it_was_pointed_at():
         private.close()
 
 
+@pytest.mark.xfail(strict=True, reason="Not fixed on appmap-fix: whether the default configuration should require sign-in is the maintainers' call (see FIXES.md)")
 def test_default_config_requires_sign_in(client):
     """Finding 4. With the settings shipped in .env.example (no CLERK_ISSUER),
     the API should not serve data to a request with no sign-in."""

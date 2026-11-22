@@ -8,6 +8,7 @@ import logging
 
 import jwt
 from jwt import PyJWKClient
+from starlette.requests import HTTPConnection
 from fastapi import HTTPException, Request
 
 from app.config import settings
@@ -27,12 +28,20 @@ def _get_jwks_client() -> PyJWKClient | None:
     return _jwks_client
 
 
-async def get_current_user(request: Request) -> dict:
+async def get_current_user(request: HTTPConnection) -> dict:
     """Require authentication and return user info from the Clerk JWT.
 
     When CLERK_ISSUER is not set, returns an anonymous user so local dev
     works without Clerk configuration.
+
+    The routers that use this dependency also hold WebSocket routes. Browsers
+    cannot set an Authorization header on a WebSocket, so those routes check a
+    token query parameter themselves (attack_stream, scan_progress_ws); here
+    a WebSocket connection is passed through to that check.
     """
+    if request.scope.get("type") == "websocket":
+        return {"user_id": None, "email": None, "websocket": True}
+
     if not settings.CLERK_ISSUER:
         return {"user_id": "local", "email": None}
 

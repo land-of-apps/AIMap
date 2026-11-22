@@ -21,6 +21,8 @@ from typing import Any
 
 import httpx
 
+from app.services.http_safety import scanner_client
+
 logger = logging.getLogger(__name__)
 
 # Timeout for live probes — keep short to avoid blocking enrichment
@@ -47,9 +49,9 @@ async def probe_endpoint(doc: dict) -> dict:
 
     updates: dict[str, Any] = {}
 
-    async with httpx.AsyncClient(
+    # Same-host redirects only: see app/services/http_safety.py
+    async with scanner_client(
         timeout=httpx.Timeout(PROBE_TIMEOUT),
-        follow_redirects=True,
         verify=False,
     ) as client:
         # Route to protocol-specific probe
