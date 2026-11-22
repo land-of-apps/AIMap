@@ -4,3 +4,4 @@ appmap_dir: tmp/appmap
 packages:
 - path: app
 - path: tests.test_appmap_scenarios
+- path: tests.test_fresh_run
