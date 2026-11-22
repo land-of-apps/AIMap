@@ -1,0 +1,43 @@
+{
+  "title": "After the fix: a redirect to another address is refused",
+  "subtitle": "AppMap recording of the finding's test (MCP client), after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Redirect fix",
+  "laneLabels": {
+    "test": {
+      "name": "scanner",
+      "sub": "played by the test"
+    }
+  },
+  "hide": [
+    "test_mcp_client_stays_on_the_server_it_was_pointed_at",
+    "url (get)",
+    "log_message",
+    "requests (get)",
+    "close",
+    "_next_id",
+    "do_POST"
+  ],
+  "steps": [
+    {
+      "at": "initialize",
+      "heading": "1 \u00b7 AIMap talks to the scanned MCP server"
+    },
+    {
+      "at": "_refuse_cross_host_redirect",
+      "heading": "2 \u00b7 The server answers 307 to a private address"
+    }
+  ],
+  "notes": [
+    {
+      "end": "_origin#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded values",
+      "lines": [
+        "redirect to  ('http', '127.0.0.1', 33855)",
+        "scanned     ('http', '127.0.0.1', 43667)",
+        "\u2192 CrossHostRedirect; nothing is sent there"
+      ]
+    }
+  ]
+}

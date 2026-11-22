@@ -1,0 +1,42 @@
+{
+  "title": "After the fix: the live probe stays on the scanned server",
+  "subtitle": "AppMap recording of the fresh-run test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Live probe fix",
+  "laneLabels": {
+    "test": {
+      "name": "enrichment",
+      "sub": "played by the test"
+    }
+  },
+  "hide": [
+    "url (get)",
+    "log_message",
+    "do_GET",
+    "_origin",
+    "_safe_get#3",
+    "_safe_get#4",
+    "_refuse_cross_host_redirect#3",
+    "_refuse_cross_host_redirect#4"
+  ],
+  "steps": [
+    {
+      "at": "probe_endpoint",
+      "heading": "1 \u00b7 Enrichment probes a discovered Ollama endpoint"
+    },
+    {
+      "at": "_refuse_cross_host_redirect#1",
+      "heading": "2 \u00b7 Every answer is a redirect to a private address"
+    }
+  ],
+  "notes": [
+    {
+      "after": "_refuse_cross_host_redirect#2",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "The same for all four probe requests (two shown): each redirect is refused,",
+        "the private server's log stays empty, and nothing from it is saved"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "After the fix: a file in nuclei-private is refused",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Folder check fix",
+  "laneLabels": {
+    "test": {
+      "name": "web app",
+      "sub": "played by the test: POST /api/endpoints/ingest-nuclei"
+    }
+  },
+  "hide": [
+    "ingest_nuclei#2"
+  ],
+  "steps": [
+    {
+      "at": "ingest_nuclei#1",
+      "heading": "1 \u00b7 Import \u2026/nuclei-private/findings.jsonl"
+    }
+  ],
+  "notes": [
+    {
+      "end": "ingest_nuclei#1",
+      "kind": "ok",
+      "mono": true,
+      "heading": "routes/endpoints.py, ingest_nuclei",
+      "lines": [
+        "if not Path(resolved).is_relative_to(base):",
+        "    raise HTTPException(status_code=400, ...)"
+      ]
+    },
+    {
+      "after": "ingest_nuclei#1",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "Answer: 400 \u00b7 ingest_nuclei_findings is never called, nothing is read"
+      ]
+    }
+  ]
+}
