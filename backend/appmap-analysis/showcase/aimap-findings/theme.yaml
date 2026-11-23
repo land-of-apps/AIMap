@@ -1,0 +1,50 @@
+# =============================================================
+# AIMAP FINDINGS SHOWCASE — THEME (Bishop Fox colors, not AppMap's)
+#
+# Colors sampled from the bishopfox.com home page on Nov 19, 2026
+# (bishopfox-homepage-color-reference.png beside this file):
+#   black page and nav       #000000
+#   magenta buttons          #BF1363, #910E4B
+#   teal "FOX" in the logo   #009C96 (dark teal #007C78, #114F4D)
+#   light grey body text     #C2C2C2
+# The site's headline face is a heavy geometric sans. Montserrat 800
+# is the closest free match; Inter is the body face.
+# The diagrams in assets/ use the same palette (tools/branded-diagrams).
+# =============================================================
+
+colors:
+  background: "#000000"
+  foreground: "#f2f2f2"
+  card: "#0c0c0c"
+  card-foreground: "#f2f2f2"
+  primary: "#bf1363"
+  primary-foreground: "#ffffff"
+  secondary: "#0c0c0c"
+  secondary-foreground: "#f2f2f2"
+  muted: "#151a1a"
+  muted-foreground: "#c2c2c2"
+  accent: "#009c96"
+  accent-foreground: "#ffffff"
+  border: "rgba(0, 156, 150, 0.28)"
+  support: "#c2c2c2"
+  caption-chip: "rgba(0, 0, 0, 0.82)"
+  caption-text: "#f2f2f2"
+  caption-word: "#00b3ac"
+  watermark-text: "#f2f2f2"
+
+fonts:
+  display: '"Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif'
+  body: '"Inter", ui-sans-serif, system-ui, sans-serif'
+  load:
+    - https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap
+    - https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap
+
+atmosphere:
+  # Black stage, a faint teal glow at the top, magenta to dark magenta for accents.
+  gradient-stage: >-
+    radial-gradient(120% 70% at 50% 0%, rgba(0, 156, 150, 0.14),
+    transparent 60%), linear-gradient(180deg, #050707 0%, #000000 100%)
+  gradient-accent: "linear-gradient(90deg, #bf1363 0%, #910e4b 100%)"
+  shadow-device: >-
+    0 40px 120px -30px rgba(0, 0, 0, 0.9), 0 0 90px -20px
+    rgba(0, 156, 150, 0.25)

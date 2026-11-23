@@ -1,0 +1,163 @@
+meta:
+  title: AIMap, as it ran (TikTok)
+  description: >-
+    AppMap recorded Bishop Fox's AIMap while its tests ran, added the tests no
+    one had written, and found three issues the traces explain.
+  notes: >-
+    Draft v1, Nov 19, 2026. Bishop Fox colors (theme.yaml), shaped like Kevin's
+    appmap-analyze video: claim, method, findings with their trace, how it stays
+    fixed, where to get it. Every finding picture comes from the appmap-diagram
+    skill (tools/branded-diagrams in the parent folder redraws them). The
+    pictures carry the AppMap logo, so the corner watermark is off on those
+    slides. Each finding slide links to its diagram page in interactive/; when
+    the pages live in a repo, swap each cta url for the repo address.
+    Voice: AWS Polly, generative Danielle, built by the studio on export from
+    the captions (needs aws_profile in showcase_settings.yaml). Captions stay
+    on screen with the voice (embedCaptions: true), so it works muted or
+    listened to. Captions say "AI Map" so the voice says the name right; the
+    titles keep AIMap. Not yet built or exported: do that in the studio.
+  view: embed
+  loop: true
+  captionStyle: chip
+  embedCaptions: true
+  watermark:
+    asset: appmap-mark
+    position: top-right
+    inset: 13%
+    opacity: 0.9
+
+  soundtrack:
+    src: aimap-findings-tiktok-voiceover
+    sync: true
+scenes:
+- id: hook
+  theme: statement
+  eyebrow: Hook
+  title: AIMap, as it ran
+  support: Bishop Fox's AIMap, recorded with AppMap
+  captions:
+  - text: We recorded Bishop Fox's AI Map with AppMap while its tests ran, to see what the code does at run time.
+    durationMs: 7325
+  media: {kind: none}
+  durationMs: 7325
+
+- id: setup
+  theme: statement
+  eyebrow: Setup first
+  title: 160 tests, recorded as traces
+  captions:
+  - text: First we set up the project, then recorded all 160 tests as traces.
+    durationMs: 5750
+  - text: We ran a local copy in our own Docker. No live service was touched.
+    durationMs: 4875
+  media: {kind: none}
+  durationMs: 10625
+
+- id: redirects
+  theme: console
+  eyebrow: Finding 3
+  title: Redirects are followed to any address
+  note: Diagram from appmap-diagram, trace test_mcp_client_stays_on_the_server_it_was_pointed_at. An MCP server gives AI agents tools; AIMap scans them.
+  captions:
+  - text: When a scanned server redirects, AI Map follows, including to a private address.
+    durationMs: 5350
+  media:
+    kind: image
+    asset: 3-redirects
+    alt: "Trace diagram: a scanned server answers with a redirect to a private service, and AIMap sends it two requests"
+    fit: contain
+    motion: still
+  cta: {label: Open the diagram, url: interactive/3-redirects.html, kind: link}
+  watermark: false
+
+  durationMs: 5350
+- id: redirects-fix
+  theme: console
+  eyebrow: Fix · redirects
+  title: Follow same-host redirects only
+  captions:
+  - text: The fix follows a redirect only when it stays on the same host.
+    durationMs: 4225
+  media:
+    kind: image
+    asset: diff-redirects
+    alt: 'Code change: Follow same-host redirects only'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 4225
+- id: redirects-after
+  theme: console
+  eyebrow: After the fix · redirects
+  title: The redirect is refused
+  captions:
+  - text: After the fix, a redirect to another address is refused, and nothing is sent there.
+    durationMs: 5750
+  - text: Accept this fix?
+    durationMs: 2125
+  media:
+    kind: image
+    asset: fix-redirects
+    alt: 'AppMap trace after the fix: The redirect is refused'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 7875
+- id: folder-check
+  theme: console
+  eyebrow: Finding 2
+  title: The folder check matches the start of a name
+  note: Diagram from appmap-diagram, trace test_ingest_refuses_file_in_sibling_folder. Nuclei is the scanner whose results AIMap imports.
+  captions:
+  - text: AI Map imports scanner results from one folder.
+    durationMs: 3825
+  - text: In our test, a folder named nuclei-private was accepted too.
+    durationMs: 4750
+  media:
+    kind: image
+    asset: 2-folder-check
+    alt: "Trace diagram: a file in nuclei-private passes a check meant for the nuclei folder and is read"
+    fit: contain
+    motion: still
+  cta: {label: Open the diagram, url: interactive/2-folder-check.html, kind: link}
+  watermark: false
+
+  durationMs: 8575
+- id: streams
+  theme: console
+  eyebrow: Finding 1
+  title: The live attack log doesn't open
+  note: Diagram from appmap-diagram, trace test_attack_stream_answers_for_unknown_attack.
+  captions:
+  - text: In our tests, the live attack log didn't open.
+    durationMs: 3550
+  - text: The trace shows the sign-in check stops with an error before the stream starts.
+    durationMs: 5025
+  media:
+    kind: image
+    asset: 1-live-streams-crash
+    alt: "Trace diagram: the web app opens the live attack log, the sign-in check get_current_user raises TypeError, and the stream never runs"
+    fit: contain
+    motion: still
+  cta: {label: Open the diagram, url: interactive/1-live-streams-crash.html, kind: link}
+  watermark: false
+
+  durationMs: 8575
+- id: outro
+  theme: statement
+  eyebrow: Review
+  title: Four fixes, ready to review
+  captions:
+  - text: The other fixes are on the appmap-fix branch too, with their tests.
+    durationMs: 4550
+  - text: Which fixes would you like to accept?
+    durationMs: 2825
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: AppMap logo
+    frame: mark
+    motion: zoom-in
+  durationMs: 7375
