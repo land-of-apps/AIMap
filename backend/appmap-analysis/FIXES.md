@@ -28,3 +28,8 @@ the default configuration should require sign-in is a decision for the maintaine
 | 1, 1b, 1c | A scanned server that redirects to another host (for example http → https on a different name) is no longer followed, so a scan may report less about it | Medium for some servers | Same-host redirects (including `/mcp` → `/mcp/` and http → https on the same host and port) are still followed; a refused redirect could be reported as a finding about that server |
 | 2 | None expected for files inside the folder | Very low | — |
 | 3 | A WebSocket route added later without its own token check would be reachable without sign-in | Low today (both WebSocket routes check `?token=`) | The docstring says so; a test per WebSocket route that connects without a token would catch it |
+
+## Before and after, as AppMap recorded it
+
+Each fix's before graph, code change and after graph are side by side in
+[`before-after/BEFORE-AFTER.md`](before-after/BEFORE-AFTER.md).
